@@ -1,0 +1,51 @@
+from pyfirmata import Arduino, util
+import time
+
+board = Arduino('COM3')  # Replace 'COM3' with your actual port
+it = util.Iterator(board)
+it.start()
+
+# Button on Pin 2 (Input)
+button = board.get_pin('d:2:i')
+
+# Traffic light pins
+red1, yellow1, green1 = 10, 9, 8
+red2, yellow2, green2 = 13, 12, 11
+
+def clear_all():
+    for pin in [red1, yellow1, green1, red2, yellow2, green2]:
+        board.digital[pin].write(0)
+
+print("Waiting for button press...")
+# Wait until button is pressed (returns 1.0 or True)
+while True:
+    if button.read() == 1:
+        break
+    time.sleep(0.1)
+
+print("Starting traffic light cycle...")
+try:
+    while True:
+        # Both Yellow
+        clear_all()
+        board.digital[yellow1].write(1); board.digital[yellow2].write(1)
+        time.sleep(3)
+        
+        # Road 1 Red, Road 2 Green
+        clear_all()
+        board.digital[red1].write(1); board.digital[green2].write(1)
+        time.sleep(6)
+        
+        # Both Yellow
+        clear_all()
+        board.digital[yellow1].write(1); board.digital[yellow2].write(1)
+        time.sleep(3)
+        
+        # Road 1 Green, Road 2 Red
+        clear_all()
+        board.digital[green1].write(1); board.digital[red2].write(1)
+        time.sleep(6)
+        
+except KeyboardInterrupt:
+    clear_all()
+    board.exit()
